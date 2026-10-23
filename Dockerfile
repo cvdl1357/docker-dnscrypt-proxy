@@ -1,3 +1,5 @@
+# Trigger rebuild to clear Alpine OS CVEs
+
 ######################################################################
 # Stage 1: Build binary using official Go toolchain
 FROM golang:alpine AS builder
