@@ -51,6 +51,13 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Log in to Docker Hardened Images (dhi.io)
+        uses: docker/login-action@v3
+        with:
+          registry: dhi.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -74,19 +81,16 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          # Compiles for Synology (amd64) and Raspberry Pi (arm64, arm/v7)
-          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          # Compiles for Synology (amd64) and Raspberry Pi 4 (arm64)
+          platforms: linux/amd64,linux/arm64
           push: true
           # Forces checking/pulling the latest base layer on scheduled runs
           pull: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # Force cache bypass to clear Alpine OS CVEs
-          no-cache: true
-          # Temporarily disabled to prevent using old layers
-          # Utilizes GitHub Actions cache to dramatically speed up future builds
-          #cache-from: type=gha
-          #cache-to: type=gha,mode=max
+          # Utilizes GitHub Actions cache to speed up multi-arch builds
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Update Docker Hub Description
         uses: peter-evans/dockerhub-description@v5
@@ -94,6 +98,6 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ secrets.DOCKERHUB_USERNAME }}/dnscrypt-proxy
-          short-description: "Flexible, lightweight multi-arch dnscrypt-proxy container based on Alpine Linux."
+          short-description: "Flexible, lightweight multi-arch dnscrypt-proxy container built on Docker Hardened Images (Alpine)."
           readme-filepath: ./DOCKER_README.md
           enable-url-completion: true
